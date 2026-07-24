@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { updateProjectSchema, parseBody } from '@/lib/validation'
 
 export async function GET(
   request: Request,
@@ -36,8 +37,9 @@ export async function PUT(
 ) {
   try {
     const { id } = await params
-    const body = await request.json()
-    const { name, description, color } = body
+    const parsed = await parseBody(request, updateProjectSchema)
+    if (!parsed.success) return parsed.response
+    const { name, description, color } = parsed.data
     
     const project = await db.project.update({
       where: { id },

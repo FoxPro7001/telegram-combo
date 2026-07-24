@@ -2,6 +2,12 @@ import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 
 export async function GET() {
+  // Seeding mutates the database and must never be exposed as an open endpoint.
+  // Only allow it outside production, or when explicitly enabled via env.
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_SEED !== 'true') {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  }
+
   try {
     // Check if we already have projects
     const existingProjects = await db.project.count()

@@ -33,6 +33,11 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# local databases (may contain phone numbers, proxy credentials, scraped data)
+*.db
+*.db-journal
+db/*.db
+
 # vercel
 .vercel
 
