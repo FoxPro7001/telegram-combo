@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { createDatabaseSchema, parseBody } from '@/lib/validation'
 
 export async function GET(request: Request) {
   try {
@@ -24,12 +25,9 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json()
-    const { name, source, count, data, projectId } = body
-    
-    if (!name?.trim() || !projectId) {
-      return NextResponse.json({ error: 'Name and projectId are required' }, { status: 400 })
-    }
+    const parsed = await parseBody(request, createDatabaseSchema)
+    if (!parsed.success) return parsed.response
+    const { name, source, count, data, projectId } = parsed.data
     
     const database = await db.database.create({
       data: {

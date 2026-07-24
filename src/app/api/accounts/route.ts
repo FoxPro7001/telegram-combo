@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { createAccountSchema, parseBody } from '@/lib/validation'
 
 export async function GET(request: Request) {
   try {
@@ -24,12 +25,9 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json()
-    const { phone, name, folder, projectId, proxyType, proxyHost, proxyPort } = body
-    
-    if (!phone?.trim() || !name?.trim() || !projectId) {
-      return NextResponse.json({ error: 'Phone, name and projectId are required' }, { status: 400 })
-    }
+    const parsed = await parseBody(request, createAccountSchema)
+    if (!parsed.success) return parsed.response
+    const { phone, name, folder, projectId, proxyType, proxyHost, proxyPort } = parsed.data
     
     const account = await db.account.create({
       data: {

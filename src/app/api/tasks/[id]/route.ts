@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { updateTaskSchema, parseBody } from '@/lib/validation'
 
 export async function GET(
   request: Request,
@@ -28,8 +29,9 @@ export async function PUT(
 ) {
   try {
     const { id } = await params
-    const body = await request.json()
-    const { name, status, progress, completed, target, speed, eta, error } = body
+    const parsed = await parseBody(request, updateTaskSchema)
+    if (!parsed.success) return parsed.response
+    const { name, status, progress, completed, target, speed, eta, error } = parsed.data
     
     const task = await db.task.update({
       where: { id },

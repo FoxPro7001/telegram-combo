@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { updateAccountSchema, parseBody } from '@/lib/validation'
 
 export async function GET(
   request: Request,
@@ -28,8 +29,9 @@ export async function PUT(
 ) {
   try {
     const { id } = await params
-    const body = await request.json()
-    const { name, folder, proxyType, proxyHost, proxyPort, status } = body
+    const parsed = await parseBody(request, updateAccountSchema)
+    if (!parsed.success) return parsed.response
+    const { name, folder, proxyType, proxyHost, proxyPort, status } = parsed.data
     
     const account = await db.account.update({
       where: { id },
