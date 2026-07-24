@@ -92,18 +92,31 @@ import Footer from '../components/Footer.astro';
   ];
   
   function copyToClipboard(text: string, button: HTMLButtonElement) {
-    navigator.clipboard.writeText(text).then(() => {
-      const originalText = button.textContent;
-      button.textContent = 'Скопировано!';
-      button.disabled = true;
-      
-      setTimeout(() => {
-        button.textContent = originalText;
-        button.disabled = false;
-      }, 2000);
-    }).catch(() => {
-      alert('Не удалось скопировать. Попробуй вручную.');
-    });
+    const originalText = button.textContent;
+
+    const reportFailure = (error: unknown) => {
+      console.error('Не удалось скопировать промпт:', error);
+      window.alert('Не удалось скопировать. Попробуй вручную.');
+    };
+
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard API недоступен в этом браузере');
+      }
+
+      navigator.clipboard.writeText(text).then(() => {
+        button.textContent = 'Скопировано!';
+        button.disabled = true;
+
+        setTimeout(() => {
+          button.textContent = originalText;
+          button.disabled = false;
+        }, 2000);
+      }).catch(reportFailure);
+    } catch (error) {
+      // navigator.clipboard.writeText can throw synchronously (e.g. insecure context)
+      reportFailure(error);
+    }
   }
   
   function renderMaterials() {
@@ -112,29 +125,39 @@ import Footer from '../components/Footer.astro';
     const errorEl = document.getElementById('tools-error');
     const gridEl = document.getElementById('tools-grid');
     
-    if (!gridEl || !loadingEl) return;
+    if (!gridEl || !loadingEl || !emptyEl || !errorEl) {
+      console.error('Не найдены необходимые элементы страницы материалов');
+      return;
+    }
     
     // Simulate loading delay
     setTimeout(() => {
-      loadingEl.style.display = 'none';
-      
-      if (materials.length === 0) {
-        emptyEl.style.display = 'block';
-        return;
+      try {
+        loadingEl.style.display = 'none';
+
+        if (materials.length === 0) {
+          emptyEl.style.display = 'block';
+          return;
+        }
+
+        gridEl.style.display = 'grid';
+        gridEl.innerHTML = materials.map(material => `
+          <article class="card">
+            <span class="badge ${material.badgeClass}">${material.badge}</span>
+            <h3 style="margin-top: var(--space-3); margin-bottom: var(--space-2);">${material.title}</h3>
+            <p class="text-light" style="margin-bottom: var(--space-4);">${material.description}</p>
+            <div class="prompt-block">
+              <code>${material.prompt}</code>
+            </div>
+            <button class="btn btn-secondary prompt-block__copy-btn" onclick="copyToClipboard('${material.prompt.replace(/'/g, "\\'")}', this)">Копировать</button>
+          </article>
+        `).join('');
+      } catch (error) {
+        console.error('Ошибка при отображении материалов:', error);
+        loadingEl.style.display = 'none';
+        gridEl.style.display = 'none';
+        errorEl.style.display = 'block';
       }
-      
-      gridEl.style.display = 'grid';
-      gridEl.innerHTML = materials.map(material => `
-        <article class="card">
-          <span class="badge ${material.badgeClass}">${material.badge}</span>
-          <h3 style="margin-top: var(--space-3); margin-bottom: var(--space-2);">${material.title}</h3>
-          <p class="text-light" style="margin-bottom: var(--space-4);">${material.description}</p>
-          <div class="prompt-block">
-            <code>${material.prompt}</code>
-          </div>
-          <button class="btn btn-secondary prompt-block__copy-btn" onclick="copyToClipboard('${material.prompt.replace(/'/g, "\\'")}', this)">Копировать</button>
-        </article>
-      `).join('');
     }, 500);
   }
   

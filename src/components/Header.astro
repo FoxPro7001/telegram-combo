@@ -33,7 +33,7 @@ const { title = 'CodClub' } = Astro.props;
 <script>
   // Simple mobile menu toggle
   const menuToggle = document.querySelector('.header__menu-toggle');
-  const nav = document.querySelector('.header__nav');
+  const nav = document.querySelector<HTMLElement>('.header__nav');
   
   if (menuToggle && nav) {
     menuToggle.addEventListener('click', () => {

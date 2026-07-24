@@ -69,51 +69,89 @@ import Footer from '../components/Footer.astro';
   const userEmailSpan = document.getElementById('user-email');
   const logoutBtn = document.getElementById('logout-btn');
   
-  // Check if user is already logged in (from localStorage or URL param)
-  const urlParams = new URLSearchParams(window.location.search);
-  const token = urlParams.get('token') || localStorage.getItem('codclub_token');
-  const email = localStorage.getItem('codclub_email');
-  
-  if (token && email) {
-    showLoggedIn(email);
+  function showLoginMessage(text: string, type: 'success' | 'error') {
+    if (!loginMessage) {
+      console.error('Элемент для вывода сообщения формы входа не найден');
+      return;
+    }
+    loginMessage.textContent = text;
+    loginMessage.className = `form-message form-message--${type}`;
+    loginMessage.style.display = 'block';
   }
-  
+
   function showLoggedIn(userEmail: string) {
+    if (!loginCard || !loggedInCard || !userEmailSpan) {
+      console.error('Не найдены элементы личного кабинета');
+      return;
+    }
     loginCard.style.display = 'none';
     loggedInCard.style.display = 'block';
     userEmailSpan.textContent = userEmail;
   }
-  
+
   function showLogin() {
+    if (!loginCard || !loggedInCard) {
+      console.error('Не найдены элементы личного кабинета');
+      return;
+    }
     loginCard.style.display = 'block';
     loggedInCard.style.display = 'none';
   }
-  
-  if (loginForm) {
+
+  // Check if user is already logged in (from localStorage or URL param)
+  let token: string | null = null;
+  let email: string | null = null;
+  try {
+    const urlParams = new URLSearchParams(window.location.search);
+    token = urlParams.get('token') || localStorage.getItem('codclub_token');
+    email = localStorage.getItem('codclub_email');
+  } catch (error) {
+    // localStorage can throw when access is disabled (private mode, blocked cookies)
+    console.error('Не удалось прочитать данные входа:', error);
+  }
+
+  if (token && email) {
+    showLoggedIn(email);
+  }
+
+  if (loginForm instanceof HTMLFormElement) {
     loginForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      
-      const emailInput = (loginForm.querySelector('#login-email') as HTMLInputElement).value;
-      
-      // Placeholder: In real implementation, send email to backend
-      loginMessage.textContent = 'Ссылка отправлена на почту! Проверь inbox.';
-      loginMessage.className = 'form-message form-message--success';
-      loginMessage.style.display = 'block';
-      
+
+      const emailInput = (loginForm.querySelector('#login-email') as HTMLInputElement | null)?.value;
+
+      if (!emailInput) {
+        showLoginMessage('Введите корректный email.', 'error');
+        return;
+      }
+
       // Simulate login for demo
-      localStorage.setItem('codclub_email', emailInput);
-      localStorage.setItem('codclub_token', 'demo-token-' + Date.now());
-      
+      try {
+        localStorage.setItem('codclub_email', emailInput);
+        localStorage.setItem('codclub_token', 'demo-token-' + Date.now());
+      } catch (error) {
+        console.error('Не удалось сохранить данные входа:', error);
+        showLoginMessage('Не удалось сохранить данные входа. Проверьте настройки браузера.', 'error');
+        return;
+      }
+
+      // Placeholder: In real implementation, send email to backend
+      showLoginMessage('Ссылка отправлена на почту! Проверь inbox.', 'success');
+
       setTimeout(() => {
         showLoggedIn(emailInput);
       }, 1500);
     });
   }
-  
+
   if (logoutBtn) {
     logoutBtn.addEventListener('click', () => {
-      localStorage.removeItem('codclub_email');
-      localStorage.removeItem('codclub_token');
+      try {
+        localStorage.removeItem('codclub_email');
+        localStorage.removeItem('codclub_token');
+      } catch (error) {
+        console.error('Не удалось удалить данные входа:', error);
+      }
       showLogin();
     });
   }

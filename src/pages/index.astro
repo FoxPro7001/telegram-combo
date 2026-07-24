@@ -203,26 +203,36 @@ import Footer from '../components/Footer.astro';
   // Simple form handling (placeholder - connect to backend later)
   const form = document.getElementById('email-form');
   const messageEl = document.getElementById('form-message');
-  
-  if (form) {
-    form.addEventListener('submit', async (e) => {
+
+  function showMessage(text: string, type: 'success' | 'error') {
+    if (!messageEl) {
+      console.error('Элемент для вывода сообщения формы не найден');
+      return;
+    }
+    messageEl.textContent = text;
+    messageEl.className = `form-message form-message--${type}`;
+    messageEl.style.display = 'block';
+  }
+
+  if (form instanceof HTMLFormElement) {
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
-      
-      const email = (form.querySelector('#email') as HTMLInputElement).value;
-      const consent = (form.querySelector('#consent') as HTMLInputElement).checked;
-      
-      if (!consent) {
-        messageEl.textContent = 'Пожалуйста, подтвердите согласие.';
-        messageEl.className = 'form-message form-message--error';
-        messageEl.style.display = 'block';
-        return;
+
+      try {
+        const consentInput = form.querySelector('#consent') as HTMLInputElement | null;
+
+        if (!consentInput?.checked) {
+          showMessage('Пожалуйста, подтвердите согласие.', 'error');
+          return;
+        }
+
+        // Placeholder: In real implementation, send to backend
+        showMessage('Спасибо! Проверьте почту.', 'success');
+        form.reset();
+      } catch (error) {
+        console.error('Ошибка при отправке формы:', error);
+        showMessage('Что-то пошло не так. Попробуйте ещё раз.', 'error');
       }
-      
-      // Placeholder: In real implementation, send to backend
-      messageEl.textContent = 'Спасибо! Проверьте почту.';
-      messageEl.className = 'form-message form-message--success';
-      messageEl.style.display = 'block';
-      form.reset();
     });
   }
 </script>
