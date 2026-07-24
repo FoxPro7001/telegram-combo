@@ -1,13 +1,45 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import Page from '../components/Page.astro';
+import Card from '../components/Card.astro';
+import { telegramChannels } from '../data/site';
+
+const featureCards = [
+  {
+    badge: 'Тексты',
+    badgeClass: 'badge-blue',
+    title: 'Писать тексты',
+    description: 'Создавай статьи, посты, письма и документы с помощью ИИ. Экономь время на рутине.',
+    ctaHref: '/tools/?category=texts',
+    ctaLabel: 'Смотреть шаблоны',
+  },
+  {
+    badge: 'Картинки',
+    badgeClass: 'badge-purple',
+    title: 'Делать картинки',
+    description: 'Генерируй изображения для презентаций, соцсетей и проектов без дизайнера.',
+    ctaHref: '/tools/?category=images',
+    ctaLabel: 'Смотреть шаблоны',
+  },
+  {
+    badge: 'Экономия',
+    badgeClass: 'badge-green',
+    title: 'Экономить время',
+    description: 'Автоматизируй рутинные задачи: поиск, анализ, summaries документов.',
+    ctaHref: '/tools/?category=productivity',
+    ctaLabel: 'Смотреть шаблоны',
+  },
+  {
+    badge: 'С нуля',
+    badgeClass: 'badge-orange',
+    title: 'Разобраться с нуля',
+    description: 'Никогда не работал с нейросетями? Начни здесь — объясним пошагово.',
+    ctaHref: '/start/',
+    ctaLabel: 'Начать обучение',
+  },
+];
 ---
 
-<BaseLayout title="Главная">
-  <Header />
-  
-  <main>
+<Page title="Главная">
     <!-- Hero Section -->
     <section class="hero section bg-bg">
       <div class="container-narrow">
@@ -27,41 +59,16 @@ import Footer from '../components/Footer.astro';
       <div class="container">
         <h2 style="text-align: center; margin-bottom: var(--space-8);">Что ты можешь сделать</h2>
         <div class="grid grid--cards">
-          <article class="card">
-            <span class="badge badge-blue">Тексты</span>
-            <h3 style="margin-top: var(--space-3); margin-bottom: var(--space-2);">Писать тексты</h3>
-            <p class="text-light">
-              Создавай статьи, посты, письма и документы с помощью ИИ. Экономь время на рутине.
-            </p>
-            <a href="/tools/?category=texts" class="btn" style="margin-top: var(--space-4);">Смотреть шаблоны</a>
-          </article>
-          
-          <article class="card">
-            <span class="badge badge-purple">Картинки</span>
-            <h3 style="margin-top: var(--space-3); margin-bottom: var(--space-2);">Делать картинки</h3>
-            <p class="text-light">
-              Генерируй изображения для презентаций, соцсетей и проектов без дизайнера.
-            </p>
-            <a href="/tools/?category=images" class="btn" style="margin-top: var(--space-4);">Смотреть шаблоны</a>
-          </article>
-          
-          <article class="card">
-            <span class="badge badge-green">Экономия</span>
-            <h3 style="margin-top: var(--space-3); margin-bottom: var(--space-2);">Экономить время</h3>
-            <p class="text-light">
-              Автоматизируй рутинные задачи: поиск, анализ, summaries документов.
-            </p>
-            <a href="/tools/?category=productivity" class="btn" style="margin-top: var(--space-4);">Смотреть шаблоны</a>
-          </article>
-          
-          <article class="card">
-            <span class="badge badge-orange">С нуля</span>
-            <h3 style="margin-top: var(--space-3); margin-bottom: var(--space-2);">Разобраться с нуля</h3>
-            <p class="text-light">
-              Никогда не работал с нейросетями? Начни здесь — объясним пошагово.
-            </p>
-            <a href="/start/" class="btn" style="margin-top: var(--space-4);">Начать обучение</a>
-          </article>
+          {featureCards.map((card) => (
+            <Card
+              badge={card.badge}
+              badgeClass={card.badgeClass}
+              title={card.title}
+              description={card.description}
+              ctaHref={card.ctaHref}
+              ctaLabel={card.ctaLabel}
+            />
+          ))}
         </div>
       </div>
     </section>
@@ -82,32 +89,18 @@ import Footer from '../components/Footer.astro';
       <div class="container">
         <h2 style="text-align: center; margin-bottom: var(--space-8);">Наши каналы</h2>
         <div class="grid grid--cards">
-          <article class="card">
-            <span class="badge badge-blue">Штаб</span>
-            <h3 style="margin-top: var(--space-3); margin-bottom: var(--space-2);">CodClub Штаб</h3>
-            <p class="text-light">
-              Главные новости ИИ, обновления и анонсы. Только важное, без шума.
-            </p>
-            <a href="https://t.me/codclub_shtab" class="btn" target="_blank" rel="noopener">Открыть в Telegram</a>
-          </article>
-          
-          <article class="card">
-            <span class="badge badge-green">АнтиХаос</span>
-            <h3 style="margin-top: var(--space-3); margin-bottom: var(--space-2);">АнтиХаос</h3>
-            <p class="text-light">
-              Практические советы по применению ИИ в повседневных задачах.
-            </p>
-            <a href="https://t.me/codclub_antichaos" class="btn" target="_blank" rel="noopener">Открыть в Telegram</a>
-          </article>
-          
-          <article class="card">
-            <span class="badge badge-purple">Бюро Решений</span>
-            <h3 style="margin-top: var(--space-3); margin-bottom: var(--space-2);">Бюро Решений</h3>
-            <p class="text-light">
-              Разборы сложных кейсов и нестандартные применения нейросетей.
-            </p>
-            <a href="https://t.me/codclub_bureau" class="btn" target="_blank" rel="noopener">Открыть в Telegram</a>
-          </article>
+          {telegramChannels.map((channel) => (
+            <Card
+              badge={channel.name}
+              badgeClass={channel.badgeClass}
+              title={channel.title}
+              description={channel.description}
+              ctaHref={channel.url}
+              ctaLabel="Открыть в Telegram"
+              ctaStyle=""
+              external={true}
+            />
+          ))}
         </div>
       </div>
     </section>
@@ -194,10 +187,7 @@ import Footer from '../components/Footer.astro';
         </p>
       </div>
     </section>
-  </main>
-  
-  <Footer />
-</BaseLayout>
+</Page>
 
 <script>
   // Simple form handling (placeholder - connect to backend later)

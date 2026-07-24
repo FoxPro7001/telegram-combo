@@ -54,4 +54,5 @@ yarn-error.log*
 
 # Astro
 .astroturf/
+.astro/
 ```
