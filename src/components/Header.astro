@@ -1,4 +1,6 @@
 ---
+import { navLinks } from '../data/site';
+
 interface Props {
   title?: string;
 }
@@ -22,10 +24,14 @@ const { title = 'CodClub' } = Astro.props;
     </button>
     
     <nav class="header__nav">
-      <a href="/tools/" class="header__nav-link">Материалы</a>
-      <a href="/start/" class="header__nav-link">С чего начать</a>
-      <a href="https://t.me/codclub" class="header__nav-link" target="_blank" rel="noopener">Telegram</a>
-      <a href="/account/" class="header__nav-link">Войти</a>
+      {navLinks.map((link) => (
+        <a
+          href={link.href}
+          class="header__nav-link"
+          target={link.external ? '_blank' : undefined}
+          rel={link.external ? 'noopener' : undefined}
+        >{link.label}</a>
+      ))}
     </nav>
   </div>
 </header>

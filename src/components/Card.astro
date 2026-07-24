@@ -1,0 +1,42 @@
+---
+interface Props {
+  badge: string;
+  badgeClass: string;
+  title: string;
+  description: string;
+  headingLevel?: 'h2' | 'h3';
+  ctaHref: string;
+  ctaLabel: string;
+  ctaClass?: string;
+  ctaStyle?: string;
+  external?: boolean;
+}
+
+const {
+  badge,
+  badgeClass,
+  title,
+  description,
+  headingLevel = 'h3',
+  ctaHref,
+  ctaLabel,
+  ctaClass = 'btn',
+  ctaStyle = 'margin-top: var(--space-4);',
+  external = false,
+} = Astro.props;
+
+const Heading = headingLevel;
+---
+
+<article class="card">
+  <span class={`badge ${badgeClass}`}>{badge}</span>
+  <Heading style="margin-top: var(--space-3); margin-bottom: var(--space-2);">{title}</Heading>
+  <p class="text-light">{description}</p>
+  <a
+    href={ctaHref}
+    class={ctaClass}
+    target={external ? '_blank' : undefined}
+    rel={external ? 'noopener' : undefined}
+    style={ctaStyle || undefined}
+  >{ctaLabel}</a>
+</article>

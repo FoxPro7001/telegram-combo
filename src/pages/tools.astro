@@ -1,13 +1,8 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import Page from '../components/Page.astro';
 ---
 
-<BaseLayout title="Материалы">
-  <Header />
-  
-  <main>
+<Page title="Материалы">
     <section class="section bg-bg">
       <div class="container-narrow">
         <h1>Бесплатные материалы</h1>
@@ -36,10 +31,7 @@ import Footer from '../components/Footer.astro';
         <div id="tools-grid" class="grid grid--cards" style="display: none;"></div>
       </div>
     </section>
-  </main>
-  
-  <Footer />
-</BaseLayout>
+</Page>
 
 <script>
   // Sample materials data (replace with real data source)

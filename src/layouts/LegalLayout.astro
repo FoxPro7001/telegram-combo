@@ -1,0 +1,26 @@
+---
+import Page from '../components/Page.astro';
+
+interface Props {
+  title: string;
+  updated?: string;
+  articleStyle?: string;
+}
+
+const { title, updated = 'Последнее обновление: январь 2026', articleStyle = 'max-width: 720px;' } = Astro.props;
+---
+
+<Page title={title}>
+  <section class="section bg-bg">
+    <div class="container-narrow">
+      <h1>{title}</h1>
+      <p class="text-light" style="margin-bottom: var(--space-8);">
+        {updated}
+      </p>
+
+      <article class="legal-doc" style={articleStyle}>
+        <slot />
+      </article>
+    </div>
+  </section>
+</Page>
